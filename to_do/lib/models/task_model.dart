@@ -1,9 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class Task {
-  final int? id;
-  final int userId;
+  final String? id;
+  final String userId;
   final String title;
   final String description;
   final bool isCompleted;
+  final DateTime? createdAt;
 
   const Task({
     this.id,
@@ -11,14 +14,16 @@ class Task {
     required this.title,
     required this.description,
     this.isCompleted = false,
+    this.createdAt,
   });
 
   Task copyWith({
-    int? id,
-    int? userId,
+    String? id,
+    String? userId,
     String? title,
     String? description,
     bool? isCompleted,
+    DateTime? createdAt,
   }) {
     return Task(
       id: id ?? this.id,
@@ -26,25 +31,32 @@ class Task {
       title: title ?? this.title,
       description: description ?? this.description,
       isCompleted: isCompleted ?? this.isCompleted,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
-  Map<String, Object?> toMap() {
+  Map<String, dynamic> toMap() {
     return {
-      'user_id': userId,
+      'userId': userId,
       'title': title,
       'description': description,
-      'is_completed': isCompleted ? 1 : 0,
+      'isCompleted': isCompleted,
     };
   }
 
-  factory Task.fromMap(Map<String, Object?> map) {
+  factory Task.fromMap(String id, Map<String, dynamic> map) {
+    final timestamp = map['createdAt'];
     return Task(
-      id: map['id'] as int,
-      userId: map['user_id'] as int,
+      id: id,
+      userId: map['userId'] as String,
       title: map['title'] as String,
-      description: map['description'] as String,
-      isCompleted: (map['is_completed'] as int) == 1,
+      description: map['description'] as String? ?? '',
+      isCompleted: map['isCompleted'] as bool? ?? false,
+      createdAt: timestamp is Timestamp
+          ? timestamp.toDate()
+          : timestamp is DateTime
+              ? timestamp
+              : null,
     );
   }
 }

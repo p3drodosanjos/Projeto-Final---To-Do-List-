@@ -1,97 +1,68 @@
-import 'dart:convert';
-import 'dart:math';
-
-import 'package:cryptography/cryptography.dart';
-
-import '../models/app_user_model.dart';
-import 'database_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
   static final AuthService instance = AuthService._init();
 
-  static final Pbkdf2 _passwordHasher = Pbkdf2(
-    macAlgorithm: Hmac.sha256(),
-    iterations: 120000,
-    bits: 256,
-  );
-
   AuthService._init();
 
-  AppUser? _currentUser;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  bool get isAuthenticated => _currentUser != null;
-  int? get currentUserId => _currentUser?.id;
-  String get currentUserName => _currentUser?.name ?? 'Usuário';
+  bool get isAuthenticated => _auth.currentUser != null;
+  String? get currentUserId => _auth.currentUser?.uid;
+  String get currentUserName =>
+      _auth.currentUser?.displayName ??
+      _auth.currentUser?.email?.split('@').first ??
+      'Usuário';
 
   Future<void> register({
     required String name,
     required String email,
     required String password,
   }) async {
-    final normalizedName = name.trim();
-    final normalizedEmail = email.trim().toLowerCase();
-    if (normalizedName.isEmpty || normalizedEmail.isEmpty || password.isEmpty) {
-      throw Exception('Preencha todos os campos.');
+    try {
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      await credential.user?.updateDisplayName(name.trim());
+    } on FirebaseAuthException catch (error) {
+      switch (error.code) {
+        case 'email-already-in-use':
+          throw Exception('Este e-mail já está cadastrado.');
+        case 'weak-password':
+          throw Exception('A senha é muito fraca.');
+        case 'invalid-email':
+          throw Exception('Informe um e-mail válido.');
+        default:
+          throw Exception(error.message ?? 'Erro ao cadastrar.');
+      }
     }
-
-    final existingUser =
-        await DatabaseService.instance.getUserByEmail(normalizedEmail);
-    if (existingUser != null) {
-      throw Exception('Este e-mail já está cadastrado.');
-    }
-
-    final salt = List<int>.generate(16, (_) => Random.secure().nextInt(256));
-    final passwordHash = await _hashPassword(password, salt);
-    _currentUser = await DatabaseService.instance.createUser(
-      name: normalizedName,
-      email: normalizedEmail,
-      passwordHash: passwordHash,
-      passwordSalt: base64Encode(salt),
-    );
   }
 
   Future<void> login({
     required String email,
     required String password,
   }) async {
-    final normalizedEmail = email.trim().toLowerCase();
-    if (normalizedEmail.isEmpty || password.isEmpty) {
-      throw Exception('Informe seu e-mail e sua senha.');
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (error) {
+      switch (error.code) {
+        case 'user-not-found':
+        case 'wrong-password':
+        case 'invalid-credential':
+          throw Exception('E-mail ou senha inválidos.');
+        case 'invalid-email':
+          throw Exception('Informe um e-mail válido.');
+        default:
+          throw Exception(error.message ?? 'Erro ao fazer login.');
+      }
     }
-
-    final user =
-        await DatabaseService.instance.getUserByEmail(normalizedEmail);
-    if (user == null) {
-      throw Exception('E-mail ou senha inválidos.');
-    }
-
-    final salt = base64Decode(user.passwordSalt);
-    final passwordHash = await _hashPassword(password, salt);
-    if (!_constantTimeEquals(passwordHash, user.passwordHash)) {
-      throw Exception('E-mail ou senha inválidos.');
-    }
-    _currentUser = user;
-  }
-
-  Future<String> _hashPassword(String password, List<int> salt) async {
-    final secretKey = await _passwordHasher.deriveKey(
-      secretKey: SecretKey(utf8.encode(password)),
-      nonce: salt,
-    );
-    final bytes = await secretKey.extractBytes();
-    return base64Encode(bytes);
-  }
-
-  bool _constantTimeEquals(String left, String right) {
-    if (left.length != right.length) return false;
-    var difference = 0;
-    for (var index = 0; index < left.length; index++) {
-      difference |= left.codeUnitAt(index) ^ right.codeUnitAt(index);
-    }
-    return difference == 0;
   }
 
   Future<void> logout() async {
-    _currentUser = null;
+    await _auth.signOut();
   }
 }
