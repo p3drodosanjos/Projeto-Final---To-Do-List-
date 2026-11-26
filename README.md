@@ -44,14 +44,6 @@ flutter pub get
 flutter run -d chrome --web-port 8080
 ```
 
-## Executar no Android
-
-Configure um emulador ou conecte um dispositivo Android. Na pasta `to_do`, execute:
-
-```sh
-flutter pub get
-flutter run
-```
 
 ## Testes e análise
 
@@ -75,4 +67,3 @@ to_do/
 └── firestore.rules   # Regras de acesso por usuário
 ```
 
-Dados guardados anteriormente no SQLite do navegador não são transferidos automaticamente para o Firestore.
