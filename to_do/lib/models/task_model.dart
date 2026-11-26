@@ -5,6 +5,7 @@ class Task {
   final String userId;
   final String title;
   final String description;
+  final String observation;
   final bool isCompleted;
   final DateTime? createdAt;
 
@@ -13,6 +14,7 @@ class Task {
     required this.userId,
     required this.title,
     required this.description,
+    this.observation = '',
     this.isCompleted = false,
     this.createdAt,
   });
@@ -22,6 +24,7 @@ class Task {
     String? userId,
     String? title,
     String? description,
+    String? observation,
     bool? isCompleted,
     DateTime? createdAt,
   }) {
@@ -30,6 +33,7 @@ class Task {
       userId: userId ?? this.userId,
       title: title ?? this.title,
       description: description ?? this.description,
+      observation: observation ?? this.observation,
       isCompleted: isCompleted ?? this.isCompleted,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -40,6 +44,7 @@ class Task {
       'userId': userId,
       'title': title,
       'description': description,
+      'observation': observation,
       'isCompleted': isCompleted,
     };
   }
@@ -51,12 +56,13 @@ class Task {
       userId: map['userId'] as String,
       title: map['title'] as String,
       description: map['description'] as String? ?? '',
+      observation: map['observation'] as String? ?? '',
       isCompleted: map['isCompleted'] as bool? ?? false,
       createdAt: timestamp is Timestamp
           ? timestamp.toDate()
           : timestamp is DateTime
-              ? timestamp
-              : null,
+          ? timestamp
+          : null,
     );
   }
 }

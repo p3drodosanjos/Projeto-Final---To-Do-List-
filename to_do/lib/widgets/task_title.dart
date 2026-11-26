@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/task_model.dart';
 
 class TaskTile extends StatelessWidget {
@@ -21,10 +22,7 @@ class TaskTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       elevation: 1,
       child: ListTile(
-        leading: Checkbox(
-          value: task.isCompleted,
-          onChanged: onToggle,
-        ),
+        leading: Checkbox(value: task.isCompleted, onChanged: onToggle),
         title: Text(
           task.title,
           style: TextStyle(
@@ -33,13 +31,30 @@ class TaskTile extends StatelessWidget {
             color: task.isCompleted ? Colors.grey : null,
           ),
         ),
-        subtitle: task.description.isNotEmpty
-            ? Text(
-                task.description,
-                style: TextStyle(
-                  decoration:
-                      task.isCompleted ? TextDecoration.lineThrough : null,
-                ),
+        subtitle: task.description.isNotEmpty || task.observation.isNotEmpty
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (task.description.isNotEmpty)
+                    Text(
+                      task.description,
+                      style: TextStyle(
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                  if (task.observation.isNotEmpty)
+                    Text(
+                      'Observação: ${task.observation}',
+                      style: TextStyle(
+                        decoration: task.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                ],
               )
             : null,
         trailing: Row(

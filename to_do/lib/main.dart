@@ -25,7 +25,7 @@ class TodoApp extends StatelessWidget {
       title: 'To-Do List',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 81, 169, 224)),
         useMaterial3: true,
       ),
       initialRoute:

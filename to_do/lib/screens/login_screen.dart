@@ -62,7 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Icon(
                   Icons.check_circle_outline,
                   size: 72,
-                  color: Colors.deepPurple,
+                  color: Color.fromARGB(255, 237, 105, 48),
                 ),
                 const SizedBox(height: 16),
                 Text(

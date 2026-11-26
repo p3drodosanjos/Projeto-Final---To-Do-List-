@@ -41,8 +41,12 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _openTaskForm({Task? task}) async {
     final formKey = GlobalKey<FormState>();
     final titleController = TextEditingController(text: task?.title ?? '');
-    final descriptionController =
-        TextEditingController(text: task?.description ?? '');
+    final descriptionController = TextEditingController(
+      text: task?.description ?? '',
+    );
+    final observationController = TextEditingController(
+      text: task?.observation ?? '',
+    );
 
     try {
       final shouldSave = await showDialog<bool>(
@@ -73,6 +77,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   controller: descriptionController,
                   decoration: const InputDecoration(
                     labelText: 'Descrição (opcional)',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: observationController,
+                  decoration: const InputDecoration(
+                    labelText: 'Observação (opcional)',
                     border: OutlineInputBorder(),
                   ),
                   maxLines: 3,
@@ -108,6 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
         userId: userId,
         title: titleController.text.trim(),
         description: descriptionController.text.trim(),
+        observation: observationController.text.trim(),
         isCompleted: task?.isCompleted ?? false,
       );
       if (task == null) {
@@ -121,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } finally {
       titleController.dispose();
       descriptionController.dispose();
+      observationController.dispose();
     }
   }
 
@@ -197,19 +212,19 @@ class _HomeScreenState extends State<HomeScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _tasks.isEmpty
-              ? const Center(child: Text('Nenhuma tarefa encontrada.'))
-              : ListView.builder(
-                  itemCount: _tasks.length,
-                  itemBuilder: (context, index) {
-                    final task = _tasks[index];
-                    return TaskTile(
-                      task: task,
-                      onToggle: (value) => _toggleTask(task, value),
-                      onEdit: () => _openTaskForm(task: task),
-                      onDelete: () => _deleteTask(task),
-                    );
-                  },
-                ),
+          ? const Center(child: Text('Nenhuma tarefa encontrada.'))
+          : ListView.builder(
+              itemCount: _tasks.length,
+              itemBuilder: (context, index) {
+                final task = _tasks[index];
+                return TaskTile(
+                  task: task,
+                  onToggle: (value) => _toggleTask(task, value),
+                  onEdit: () => _openTaskForm(task: task),
+                  onDelete: () => _deleteTask(task),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openTaskForm(),
         icon: const Icon(Icons.add),
